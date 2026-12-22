@@ -222,3 +222,18 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .env
+
+# Scratch
+tmp/
+
+#Local Database files
+*.duckdb
+*.duckdb.wal
+
+#dbt output
+dbt/**/target/
+dbt/**/logs/
+dbt/**/dbt_packages/
+
+#MAC
+.DS_Store
