@@ -1,0 +1,72 @@
+import csv
+import glob
+import json
+from confluent_kafka import Producer
+
+def read_table(path, table):
+    """
+    Reads an AEMO dispatch file and prints the price in each region
+
+    Args:
+        path (str): Path to the dispatch file
+        table (str): Table name in capitals
+    Returns:
+        list[dict]: One dict per row with column names as keys 
+    """
+    header, rows = None, []
+    with open(path, newline='') as f:
+        for row in csv.reader(f):
+            if not row:
+                continue
+            if row[0] == "I":
+                if len(row) >=4 and row[1] == "DISPATCH" and row [2] == table:
+                    header = row[4:]
+                else:
+                    header = None
+                continue
+            if row[0] == "D" and header is not None:
+                rows.append(dict(zip(header, row[4:])))
+    return rows
+
+def build_records(path):
+    """
+    Join PRICE and REGIONSUM data into one record per (region, interval).
+    
+    Args:
+        path (str): Path from the dispatch file
+    Returns:
+        list[dict]: One record per PRICE rows with keys:
+            settlement_date, region_id, intervention, price, demand.
+    """
+    
+    demand = {}
+    for r in read_table(path, "REGIONSUM"):
+        key = (r["REGIONID"], r["SETTLEMENTDATE"], r["INTERVENTION"])
+        demand[key] = float(r["TOTALDEMAND"])
+    
+    records = []
+    for r in read_table(path, "PRICE"):
+        key = (r["REGIONID"], r["SETTLEMENTDATE"], r["INTERVENTION"])
+        records.append({
+            "settlement_date": r["SETTLEMENTDATE"],
+            "region_id": r["REGIONID"],
+            "intervention": int(r["INTERVENTION"]),
+            "price": float(r["RRP"]),
+            "demand": demand.get(key),
+        })
+    return records
+
+def send_records(records, topic = "energy_prices"):
+    producer = Producer({"bootstrap.servers": "localhost:9092"})
+    for rec in records:
+        producer.produce(
+            topic,
+            key=rec["region_id"],
+            value=json.dumps(rec), 
+        )
+    left = producer.flush(10)
+    print(f"Sent {len(records) - left} of {len(records)} records")
+    
+if __name__ == "__main__":
+    path = glob.glob("tmp/aemo/*.CSV")[0]
+    send_records(build_records(path))
