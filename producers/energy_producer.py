@@ -1,7 +1,50 @@
 import csv
 import glob
 import json
+import io 
+import re
+import zipfile
+import requests
 from confluent_kafka import Producer
+
+BASE_URL = "https://nemweb.com.au/Reports/Current/DispatchIS_Reports/"
+
+def download_latest_dispatch(folder="tmp/aemo"):
+    """
+    Downloads the latest dispatch file from AEMO amd return the CSV.
+    
+    Fetches the AEMO DISPATCHIS directory listing, finds the newest
+    dispatch zip, downloads it, and extracts the CSV to the given folder.
+    
+    Args:
+        folder (str): Directory to extract the CSV to
+        
+    Returns:
+        str: Path to the extracted CSV file
+    
+    Raises:
+        RuntimeError: If no dispatch files are found    
+        requests.HTTPError: If the download fails.
+    """
+    #Fetch the directory listing page
+    page = requests.get(BASE_URL, timeout=30)
+    page.raise_for_status()
+    
+    #Extract the dispatch zip filename
+    names = re.findall(r"PUBLIC_DISPATCHIS_\d+_\d+\.zip", page.text, re.IGNORECASE)
+    
+    if not names:
+        raise RuntimeError("No dispatch files found")
+    latest = max(names)
+    
+    #Download the chosen zip and extracts its first file into the folder
+    response = requests.get(BASE_URL + latest, timeout=30)
+    response.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(response.content)) as zf:
+        path = zf.extract(zf.namelist()[0], folder)
+        
+    print("Downloaded: ", latest)
+    return path
 
 def read_table(path, table):
     """
@@ -81,5 +124,6 @@ def send_records(records, topic = "energy_prices"):
     print(f"Sent {len(records) - left} of {len(records)} records")
     
 if __name__ == "__main__":
-    path = glob.glob("tmp/aemo/*.CSV")[0]
-    send_records(build_records(path))
+    path = download_latest_dispatch()
+    records = build_records(path)
+    send_records(records)
