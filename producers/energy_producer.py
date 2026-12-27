@@ -57,6 +57,19 @@ def build_records(path):
     return records
 
 def send_records(records, topic = "energy_prices"):
+    """
+    Publish a batch of energy records to a Kafka topic.
+    
+    Each record is sent as a JSON string so that all records 
+    for the same region are routed to the same partition.
+    
+    Args:
+        records (list[dict]): Records to publish
+        topic (str): Kafka topic to publish to
+        
+    Returns:
+        None. Prints how many records were sent successfully.
+    """
     producer = Producer({"bootstrap.servers": "localhost:9092"})
     for rec in records:
         producer.produce(
