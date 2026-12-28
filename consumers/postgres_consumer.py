@@ -5,6 +5,13 @@ import psycopg
 from confluent_kafka import Consumer, KafkaException
 from dotenv import load_dotenv
 
+"""
+Consumer: save energy and weather messages from kafka to postgres.
+
+Runs until interrupted. Repeated messages update current row so running
+a producer twice will not create duplicates in the database.
+"""
+
 load_dotenv()
 
 CREATE_TABLE_SQL = [
@@ -34,6 +41,7 @@ CREATE_TABLE_SQL = [
     """,   
 ]
 
+#Kafka topic: how to save its messages
 INSERTS = {
     "energy_prices": """
         INSERT INTO raw_energy_prices

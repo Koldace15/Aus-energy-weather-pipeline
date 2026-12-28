@@ -32,16 +32,18 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
   airflow:
-    image: apache/airflow:2.10.4
+    build: ./airflow
     container_name: airflow
     command: standalone
+    env_file: .env
     ports:
       - "8080:8080"
-    environment: 
+    environment:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://energy:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
     depends_on:
       postgres:
         condition: service_healthy

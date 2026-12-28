@@ -237,3 +237,4 @@ dbt/**/dbt_packages/
 
 #MAC
 .DS_Store
+data/
