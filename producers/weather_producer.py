@@ -4,6 +4,12 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from energy_producer import send_records
 
+"""
+Sends hourly weather data for five cities to kafka.
+Gets yesterday's and today's weather data from Open-Meteo, up to current hour
+Times are in AEST (UTC+10) and formatted as YYYY-MM-DDTHH:MM with no DST
+"""
+
 session = requests.Session()
 retry = Retry(total=4, backoff_factor=2, status_forcelist=[429, 500,502,503,504])
 session.mount("https://", HTTPAdapter(max_retries=retry))
