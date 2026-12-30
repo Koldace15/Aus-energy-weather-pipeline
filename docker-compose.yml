@@ -41,11 +41,33 @@ services:
     environment:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://energy:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      KAFKA_BOOTSTRAP: kafka:29092
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./data:/opt/airflow/data
+      - ./producers:/opt/airflow/producers
     depends_on:
       postgres:
         condition: service_healthy
+    
+  consumer:
+    build: ./airflow
+    container_name: consumer
+    entrypoint: ["python", "/opt/airflow/consumers/postgres_consumer.py"]
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      POSTGRES_HOST: postgres
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./consumers:/opt/airflow/consumers
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
 volumes:
- pgdata:
+  pgdata:

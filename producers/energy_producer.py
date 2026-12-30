@@ -1,5 +1,4 @@
 import csv
-import glob
 import json
 import io 
 import re
@@ -113,7 +112,7 @@ def send_records(records, topic = "energy_prices"):
     Returns:
         None. Prints how many records were sent successfully.
     """
-    producer = Producer({"bootstrap.servers": "localhost:9092"})
+    producer = Producer({"bootstrap.servers": os.environ.get("KAFKA_BOOTSTRAP","localhost:9092")})
     for rec in records:
         producer.produce(
             topic,

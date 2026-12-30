@@ -89,7 +89,7 @@ def save_message(conn, messages):
         
 def main():
     conn = psycopg.connect(
-        host="localhost",
+        host=os.environ.get("POSTGRES_HOST", "localhost"),
         port=5432,
         dbname="energy",
         user=os.environ["POSTGRES_USER"],
@@ -100,7 +100,7 @@ def main():
     conn.commit()
     
     consumer = Consumer({
-        "bootstrap.servers": "localhost:9092",
+        "bootstrap.servers": os.environ.get("KAFKA_BOOTSTRAP","localhost:9092"),
         "group.id": "postgres-writer",
         "auto.offset.reset": "earliest",
         "enable.auto.commit": False,
