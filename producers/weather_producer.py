@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, timezone
 import requests
+import os
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from energy_producer import send_records
+
 
 """
 Sends hourly weather data for five cities to kafka.
