@@ -27,6 +27,9 @@ def list_months():
 
 
 def download_files():
+    """
+    Download monthly AEMO price-and-demand CSVs into HISTORY_DIR
+    """
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     months = list_months()
     for month in months:
@@ -55,6 +58,10 @@ def download_files():
 
 
 def load_files():
+    """
+    Backfill raw energy prices from downloaded history CSV.
+    """
+    
     duck = duckdb.connect(DUCK_DB_PATH)
     try:
         for month in list_months():
