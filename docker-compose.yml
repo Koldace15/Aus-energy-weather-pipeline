@@ -46,6 +46,7 @@ services:
       - ./airflow/dags:/opt/airflow/dags
       - ./data:/opt/airflow/data
       - ./producers:/opt/airflow/producers
+      - ./dbt:/opt/airflow/dbt
     depends_on:
       postgres:
         condition: service_healthy

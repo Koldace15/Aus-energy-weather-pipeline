@@ -1,0 +1,8 @@
+energy:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /opt/airflow/data/energy.duckdb
+      schema: main
+      threads: 1
